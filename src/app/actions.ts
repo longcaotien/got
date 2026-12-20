@@ -1,38 +1,39 @@
-"use server";
-import { cookies, headers } from "next/headers";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { progress } from "@/db/schema";
 import bank from "@/questionBank.json";
-async function session() {
-  const jar = await cookies();
-  let id = jar.get("study")?.value;
-  if (!id || !/^([a-f0-9]{8}-[a-f0-9-]{27})$/.test(id)) {
-    id = crypto.randomUUID();
-    jar.set("study", id, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: (await headers()).get("x-forwarded-proto") === "https",
-      maxAge: 31536000,
-      path: "/",
-    });
+
+type Row = {
+  id: string;
+  saved: boolean;
+  correct: boolean | null;
+  updated: Date | null;
+};
+type Stored = Record<
+  string,
+  { saved?: boolean; correct?: boolean | null; updated?: string | null }
+>;
+const KEY = "study-progress-v1";
+
+function read(): Stored {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || "{}");
+  } catch {
+    return {};
   }
-  return id;
 }
-export async function load() {
-  return db
-    .select({
-      id: progress.question,
-      saved: progress.saved,
-      correct: progress.correct,
-      updated: progress.updated,
-    })
-    .from(progress)
-    .where(eq(progress.session, await session()));
+function write(s: Stored) {
+  localStorage.setItem(KEY, JSON.stringify(s));
+}
+
+export async function load(): Promise<Row[]> {
+  const s = read();
+  return Object.entries(s).map(([id, v]) => ({
+    id,
+    saved: !!v.saved,
+    correct: v.correct ?? null,
+    updated: v.updated ? new Date(v.updated) : null,
+  }));
 }
 export async function clear() {
-  await db.delete(progress).where(eq(progress.session, await session()));
-  (await cookies()).delete("study");
+  localStorage.removeItem(KEY);
 }
 export async function record(
   id: string,
@@ -62,12 +63,13 @@ export async function record(
     else throw Error("Invalid answer");
     patch = { correct, updated: new Date() };
   } else throw Error("Invalid request");
-  await db
-    .insert(progress)
-    .values({ session: await session(), question: id, ...patch })
-    .onConflictDoUpdate({
-      target: [progress.session, progress.question],
-      set: patch,
-    });
+  const s = read();
+  const { updated, ...rest } = patch;
+  s[id] = {
+    ...s[id],
+    ...rest,
+    ...(updated ? { updated: updated.toISOString() } : {}),
+  };
+  write(s);
   return patch;
 }

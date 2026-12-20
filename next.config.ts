@@ -1,23 +1,8 @@
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 export default {
+  output: "export",
+  basePath,
+  trailingSlash: true,
+  images: { unoptimized: true },
   poweredByHeader: false,
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "same-origin" },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-          {
-            key: "Content-Security-Policy",
-            value:
-              "object-src 'none'; base-uri 'self'; img-src 'self' data:; form-action 'self'",
-          },
-        ],
-      },
-    ];
-  },
 };

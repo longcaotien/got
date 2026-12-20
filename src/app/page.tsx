@@ -26,6 +26,7 @@ import {
 import bank from "@/questionBank.json";
 import { RichText, QuestionFigure } from "@/render";
 import { load, record, clear } from "./actions";
+const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const names: Record<string, string> = {
   biology: "Sinh học",
   physics: "Vật lý",
@@ -171,7 +172,7 @@ export default function Home() {
         return (
           <button key={s} className={"course c" + i} onClick={() => setup(s)}>
             <div className="cover">
-              <img src={`/${i}.webp`} alt="" />
+              <img src={`${base}/${i}.webp`} alt="" />
               <h3>{names[s]}</h3>
               <span>
                 <Layers size={17} />
@@ -228,7 +229,7 @@ export default function Home() {
               {today.length}
             </button>
             <button onClick={() => go(5)} aria-label="Hồ sơ">
-              <img src="/avatar.webp" alt="" />
+              <img src={`${base}/avatar.webp`} alt="" />
               <ChevronDown size={16} />
             </button>
           </div>

@@ -1,15 +1,18 @@
 # Góc Ôn Tập | Lớp 11
 
-Web ôn tập Sinh học, Vật lý và Hóa học lớp 11 (Next.js 16 + React 19 + Tailwind 4 + Drizzle/PostgreSQL).
+Web ôn tập Sinh học, Vật lý và Hóa học lớp 11 — bản tĩnh (Next.js static export), host trên GitHub Pages.
+Tiến độ làm bài lưu trong `localStorage` của trình duyệt (không cần database).
 
 ## Chạy local
 
 ```bash
 npm install
-echo 'DATABASE_URL=postgres://user:pass@host:5432/dbname' > .env
 npm run dev
 ```
 
-## Lưu ý triển khai
+## Triển khai
 
-Ứng dụng dùng server actions và PostgreSQL (`DATABASE_URL`), nên **không chạy được trên GitHub Pages** (chỉ host file tĩnh). Có thể triển khai trên Vercel, Render, Railway... và đặt biến môi trường `DATABASE_URL`.
+Mỗi lần push lên `main`, GitHub Actions (`.github/workflows/deploy.yml`) tự build và đăng lên GitHub Pages tại
+https://longcaotien.github.io/got/
+
+Ảnh (`0.webp`, `1.webp`, `2.webp`, `avatar.webp`, `dino.webp`) đặt trong thư mục `public/`.
